@@ -3,6 +3,9 @@
 buildscript {
     repositories {
         google()
+        // Google mirror of Maven Central: repo.maven.apache.org sometimes
+        // answers 429 (Too Many Requests) to GitHub-hosted runner IPs.
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
     }
     dependencies {
@@ -13,6 +16,7 @@ buildscript {
 allprojects {
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
     }
 }

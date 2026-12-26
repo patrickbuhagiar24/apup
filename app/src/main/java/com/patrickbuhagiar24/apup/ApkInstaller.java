@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 
 import androidx.core.content.FileProvider;
 
@@ -28,17 +27,12 @@ final class ApkInstaller {
     }
 
     static boolean canRequestInstalls(Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return true;
-        }
+        // minSdk is 28, so canRequestPackageInstalls (API 26+) always exists.
         return context.getPackageManager().canRequestPackageInstalls();
     }
 
-    /** Opens Settings > Install unknown apps for this app (API 26+). */
+    /** Opens Settings > Install unknown apps for this app. */
     static void openInstallPermissionSettings(Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return;
-        }
         Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
         intent.setData(Uri.fromParts("package", activity.getPackageName(), null));
         try {
@@ -62,7 +56,8 @@ final class ApkInstaller {
 
         try {
             context.startActivity(intent);
-        } catch (ActivityNotFoundException | RuntimeException e) {
+        } catch (RuntimeException e) {
+            // ActivityNotFoundException included: it extends RuntimeException.
             throw new IllegalStateException("No app installer was found on this device.", e);
         }
     }
