@@ -62,7 +62,8 @@ final class ApkInstaller {
 
         try {
             context.startActivity(intent);
-        } catch (ActivityNotFoundException | RuntimeException e) {
+        } catch (RuntimeException e) {
+            // ActivityNotFoundException included: it extends RuntimeException.
             throw new IllegalStateException("No app installer was found on this device.", e);
         }
     }
