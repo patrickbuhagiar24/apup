@@ -1,0 +1,65 @@
+package com.patrickbuhagiar24.apup;
+
+/**
+ * One app that Apup can update, and where its update comes from.
+ *
+ * <p>Both targets follow the update pattern prepared in the youtv project:
+ * a rolling GitHub release named {@code nightly} holds one APK plus an
+ * {@code update.json} manifest (versionCode, versionName, sha256, size,
+ * applicationId, minSdk, abi, apk). CI rewrites that release on every build
+ * on the default branch, with a versionCode that only goes up.
+ */
+public final class UpdateTarget {
+
+    /** SmartTube as built by the youtv project (flavor ststable). */
+    public static final UpdateTarget SMART_TUBE = new UpdateTarget(
+            "smarttube",
+            "org.smarttube.stable",
+            "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/update.json",
+            "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/",
+            "SmartTube-armeabi-v7a.apk");
+
+    /** Apup itself, published by this project's own CI in the same way. */
+    public static final UpdateTarget APUP = new UpdateTarget(
+            "apup",
+            "com.patrickbuhagiar24.apup",
+            "https://github.com/patrickbuhagiar24/apup/releases/download/nightly/update.json",
+            "https://github.com/patrickbuhagiar24/apup/releases/download/nightly/",
+            "Apup-armeabi-v7a.apk");
+
+    private final String mId;
+    private final String mApplicationId;
+    private final String mManifestUrl;
+    private final String mApkBaseUrl;
+    private final String mApkFileName;
+
+    public UpdateTarget(String id, String applicationId, String manifestUrl,
+                        String apkBaseUrl, String apkFileName) {
+        mId = id;
+        mApplicationId = applicationId;
+        mManifestUrl = manifestUrl;
+        mApkBaseUrl = apkBaseUrl;
+        mApkFileName = apkFileName;
+    }
+
+    public String getId() {
+        return mId;
+    }
+
+    public String getApplicationId() {
+        return mApplicationId;
+    }
+
+    public String getManifestUrl() {
+        return mManifestUrl;
+    }
+
+    public String getApkFileName() {
+        return mApkFileName;
+    }
+
+    /** Download URL for a validated manifest APK file name. */
+    public String apkUrl(String apkFileName) {
+        return mApkBaseUrl + apkFileName;
+    }
+}

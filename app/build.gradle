@@ -1,0 +1,85 @@
+apply plugin: 'com.android.application'
+
+// ONLY Amlogic p291: Android 9 (API 28), armeabi-v7a (32-bit), 1 GB RAM, 8 GB flash.
+// This is a companion updater for the youtv project, so it uses the same rules:
+// targetSdk 28 on purpose, a single armeabi-v7a APK, and no Google services.
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.patrickbuhagiar24.apup"
+    compileSdkVersion 34
+    buildToolsVersion "33.0.2"
+
+    defaultConfig {
+        applicationId "com.patrickbuhagiar24.apup"
+        // ONLY Amlogic p291 (Android 9 / API 28)
+        minSdkVersion 28
+        targetSdkVersion 28
+        versionCode 1000
+        versionName "1.0"
+
+        // ONLY Amlogic p291 (S905, Cortex-A53, 32-bit): armeabi-v7a only.
+        ndk {
+            abiFilters "armeabi-v7a"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+                if (keystoreProperties['storeType']) {
+                    storeType = keystoreProperties['storeType']
+                }
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Same choice as youtv: no minification. The app is tiny anyway
+            // and this avoids any risk of breaking the installer flow.
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            // Use the same key for release and debug so updates always install.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lintOptions {
+        // targetSdk 28 is intentional for this device (same note as in youtv),
+        // so the Play Store policy lint checks must not fail the build.
+        disable 'ExpiredTargetSdkVersion'
+        disable 'OldTargetApi'
+    }
+}
+
+dependencies {
+    // Only for androidx.core.content.FileProvider (serves the downloaded APK
+    // to the system installer). Same version that youtv pins.
+    implementation 'androidx.core:core:1.9.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    // Real org.json implementation for JVM unit tests (android.jar is stubbed).
+    testImplementation 'org.json:json:20230618'
+}

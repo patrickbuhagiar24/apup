@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Apup Updater</string>
+
+    <string name="title">Apup — Application Updater</string>
+    <string name="subtitle_supported">For Amlogic p291 only — Android 9 (API 28), armeabi-v7a.</string>
+    <string name="device_line">Device: %1$s · Android %2$s (API %3$d) · %4$s</string>
+    <string name="unsupported_device">This app only works on the Amlogic p291. Update checks are disabled on this device.</string>
+    <string name="unsupported_abi">This device does not report the armeabi-v7a ABI required by Amlogic p291 builds. Update checks are disabled.</string>
+
+    <string name="smarttube_title">SmartTube</string>
+    <string name="apup_title">Apup (this app)</string>
+    <string name="apup_name">Apup</string>
+    <string name="smarttube_open_failed">SmartTube could not be opened.</string>
+
+    <string name="installed_version">Installed: %1$s (versionCode %2$d)</string>
+    <string name="not_installed">Not installed</string>
+    <string name="latest_version">Latest: %1$s (versionCode %2$d)</string>
+    <string name="latest_not_checked">Latest: not checked yet</string>
+    <string name="unknown_version">unknown</string>
+
+    <string name="state_unknown">Press Check for updates to compare with the latest nightly build.</string>
+    <string name="state_checking">Checking for updates…</string>
+    <string name="state_up_to_date">You are up to date.</string>
+    <string name="state_update_available">Update available.</string>
+    <string name="state_not_installed_available">Not installed. The latest version can be downloaded.</string>
+    <string name="state_downloading">Downloading…</string>
+    <string name="state_ready_to_install">Download complete and verified. Ready to install.</string>
+    <string name="state_error">Error: %1$s</string>
+    <string name="install_hint">Allow Apup to install apps in Android Settings, then tap Install update again.</string>
+
+    <string name="check_for_updates">Check for updates</string>
+    <string name="check_again">Check again</string>
+    <string name="download_update">Download update</string>
+    <string name="download_app">Download %1$s</string>
+    <string name="install_update">Install update</string>
+    <string name="please_wait">Please wait…</string>
+    <string name="open_smarttube">Open SmartTube</string>
+
+    <string name="download_progress">%1$s — %2$s of %3$s (%4$d%%)</string>
+    <string name="downloading_label">Downloading update…</string>
+
+    <string name="source_note">Updates come from the nightly releases of github.com/patrickbuhagiar24/youtv (SmartTube) and github.com/patrickbuhagiar24/apup (Apup), armeabi-v7a builds only.</string>
+</resources>

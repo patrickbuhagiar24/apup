@@ -1,0 +1,99 @@
+name: Build Apup APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish the nightly release (update source)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      # Same pattern as the youtv CI: append the run number to the version
+      # name, and raise the versionCode monotonically (1000 + run number)
+      # so the updater can always install a newer build over the old one.
+      - name: Update Version Name
+        id: get_version
+        run: |
+          sed -i "s/versionName \"\(.*\)\"/versionName \"\1-nightly-${{ github.run_number }}\"/" app/build.gradle
+          sed -i "s/versionCode 1000/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
+          echo "VERSION_NAME=$(grep "versionName" app/build.gradle | head -n 1 | awk -F'\"' '{print $2}')" >> $GITHUB_OUTPUT
+          echo "VERSION_CODE=$(grep "versionCode" app/build.gradle | head -n 1 | awk '{print $2}')" >> $GITHUB_OUTPUT
+
+      - name: Configure Build Signing
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        run: |
+          echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > keystore.properties
+          echo "keyAlias=${{ secrets.ALIAS }}" >> keystore.properties
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
+          echo "storeFile=${{ github.workspace }}/key.jks" >> keystore.properties
+          echo "${{ secrets.SIGNING_KEY }}" | base64 --decode > ${{ github.workspace }}/key.jks
+
+      - name: Grant Gradle permissions
+        run: chmod +x gradlew
+
+      - name: Run Unit Tests
+        run: ./gradlew testReleaseUnitTest
+
+      - name: Lint with Gradle
+        run: ./gradlew lintRelease
+
+      - name: Build with Gradle
+        run: ./gradlew clean assembleRelease
+
+      # ONLY Amlogic p291: one armeabi-v7a APK (splits are never enabled).
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apup_${{ steps.get_version.outputs.VERSION_NAME }}_armeabi-v7a
+          path: ./app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # Update source for Apup's self-update, mirroring the youtv nightly
+      # release: the APK plus an update.json manifest with its SHA-256.
+      - name: Publish Update Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
+          VERSION_CODE: ${{ steps.get_version.outputs.VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          apk=$(ls ./app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$apk" /tmp/Apup-armeabi-v7a.apk
+          sha256=$(sha256sum /tmp/Apup-armeabi-v7a.apk | awk '{print $1}')
+          size=$(stat -c%s /tmp/Apup-armeabi-v7a.apk)
+          { echo '{'
+            echo "  \"versionCode\": ${VERSION_CODE},"
+            echo "  \"versionName\": \"${VERSION_NAME}\","
+            echo "  \"sha256\": \"${sha256}\","
+            echo "  \"size\": ${size},"
+            echo "  \"applicationId\": \"com.patrickbuhagiar24.apup\","
+            echo "  \"minSdk\": 28,"
+            echo "  \"abi\": \"armeabi-v7a\","
+            echo "  \"apk\": \"Apup-armeabi-v7a.apk\""
+            echo '}'
+          } > /tmp/update.json
+          cat /tmp/update.json
+          gh release view nightly >/dev/null 2>&1 || gh release create nightly --title "Apup nightly (armeabi-v7a)" --notes "Rolling build for the self-update check."
+          gh release upload nightly /tmp/Apup-armeabi-v7a.apk /tmp/update.json --clobber
+          gh release edit nightly --title "Apup nightly (armeabi-v7a)" --notes "Latest build: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
+          echo "### Update source" >> $GITHUB_STEP_SUMMARY
+          echo "Version ${VERSION_NAME} (versionCode ${VERSION_CODE}), sha256 ${sha256}" >> $GITHUB_STEP_SUMMARY
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/nightly" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#14181D</color>
+    <color name="card_background">#1F262E</color>
+    <color name="card_stroke">#39424E</color>
+    <color name="accent">#287EDB</color>
+    <color name="accent_focused">#5EA9FF</color>
+    <color name="accent_pressed">#1D5FA8</color>
+    <color name="button_disabled">#2A323C</color>
+    <color name="text_primary">#F2F5F7</color>
+    <color name="text_secondary">#B8C2CC</color>
+    <color name="text_muted">#8A94A3</color>
+    <color name="ic_launcher_background">#16324F</color>
+</resources>
