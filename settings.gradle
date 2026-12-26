@@ -1,0 +1,3 @@
+// Apup is a single-module project. The only app module is ':app'.
+rootProject.name = 'apup'
+include ':app'

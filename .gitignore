@@ -1,0 +1,17 @@
+# Gradle / Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Signing secrets (CI creates these from GitHub secrets; never commit them)
+keystore.properties
+key.jks
+*.jks
+*.keystore
+
+# APKs are build outputs of CI releases, not source files
+*.apk
