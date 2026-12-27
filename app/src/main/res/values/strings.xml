@@ -11,7 +11,6 @@
     <string name="smarttube_title">SmartTube</string>
     <string name="apup_title">Apup (this app)</string>
     <string name="apup_name">Apup</string>
-    <string name="smarttube_open_failed">SmartTube could not be opened.</string>
 
     <string name="installed_version">Installed: %1$s (versionCode %2$d)</string>
     <string name="not_installed">Not installed</string>
@@ -35,7 +34,6 @@
     <string name="download_app">Download %1$s</string>
     <string name="install_update">Install update</string>
     <string name="please_wait">Please wait…</string>
-    <string name="open_smarttube">Open SmartTube</string>
 
     <string name="download_progress">%1$s — %2$s of %3$s (%4$d%%)</string>
     <string name="downloading_label">Downloading update…</string>

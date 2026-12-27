@@ -173,18 +173,6 @@
                 android:progressTint="@color/accent" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/openSmartTubeButton"
-                style="@style/PrimaryButton"
-                android:text="@string/open_smarttube" />
-        </LinearLayout>
-
         <TextView
             style="@style/FootnoteText"
             android:layout_width="match_parent"
