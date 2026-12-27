@@ -90,6 +90,62 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Moko (from the moko nightly release) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                style="@style/CardTitleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/moko_title" />
+
+            <TextView
+                android:id="@+id/installedMoko"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/latestMoko"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/stateMoko"
+                style="@style/StateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/checkMokoButton"
+                    style="@style/SecondaryButton"
+                    android:text="@string/check_for_updates" />
+
+                <Button
+                    android:id="@+id/primaryMokoButton"
+                    style="@style/PrimaryButton"
+                    android:layout_marginStart="12dp"
+                    android:enabled="false"
+                    android:text="@string/download_update" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Apup itself (from this project's nightly release) -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -173,11 +229,5 @@
                 android:progressTint="@color/accent" />
         </LinearLayout>
 
-        <TextView
-            style="@style/FootnoteText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/source_note" />
     </LinearLayout>
 </ScrollView>

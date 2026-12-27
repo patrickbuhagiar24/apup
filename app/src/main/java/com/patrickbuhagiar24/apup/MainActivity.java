@@ -19,15 +19,18 @@ import java.util.concurrent.ThreadFactory;
 /**
  * Single-screen updater for the Amlogic p291.
  *
- * <p>Two cards, one per update target (SmartTube from the youtv nightly
- * release, and Apup itself). On launch the SmartTube card checks for an
- * update automatically — the same idea as the delayed check SmartTube
- * used to run after start, except that checking is now this app's one job.
+ * <p>One card per update target (SmartTube from the youtv nightly
+ * release, Moko from the moko nightly release, and Apup itself). On
+ * launch every card checks for an update automatically — the same idea
+ * as the delayed check SmartTube used to run after start, except that
+ * checking is now this app's one job. The checks queue on one executor,
+ * so they never hit the network at the same time.
  */
 public class MainActivity extends Activity {
 
     private ExecutorService mExecutor;
     private Updater mSmartTubeUpdater;
+    private Updater mMokoUpdater;
     private Updater mApupUpdater;
     private boolean mSupported;
 
@@ -37,6 +40,7 @@ public class MainActivity extends Activity {
     private TextView mProgressText;
 
     private CardViews mSmartTubeCard;
+    private CardViews mMokoCard;
     private CardViews mApupCard;
 
     private static final class CardViews {
@@ -99,6 +103,13 @@ public class MainActivity extends Activity {
                 findViewById(R.id.checkSmartTubeButton),
                 findViewById(R.id.primarySmartTubeButton),
                 getString(R.string.smarttube_title));
+        mMokoCard = new CardViews(
+                findViewById(R.id.installedMoko),
+                findViewById(R.id.latestMoko),
+                findViewById(R.id.stateMoko),
+                findViewById(R.id.checkMokoButton),
+                findViewById(R.id.primaryMokoButton),
+                getString(R.string.moko_title));
         mApupCard = new CardViews(
                 findViewById(R.id.installedApup),
                 findViewById(R.id.latestApup),
@@ -126,12 +137,19 @@ public class MainActivity extends Activity {
         }
 
         mSmartTubeUpdater = new Updater(UpdateTarget.SMART_TUBE, this, mExecutor, mainHandler, mListener);
+        mMokoUpdater = new Updater(UpdateTarget.MOKO, this, mExecutor, mainHandler, mListener);
         mApupUpdater = new Updater(UpdateTarget.APUP, this, mExecutor, mainHandler, mListener);
 
         mSmartTubeCard.checkButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 mSmartTubeUpdater.check();
+            }
+        });
+        mMokoCard.checkButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mMokoUpdater.check();
             }
         });
         mApupCard.checkButton.setOnClickListener(new View.OnClickListener() {
@@ -146,6 +164,12 @@ public class MainActivity extends Activity {
                 onPrimaryClicked(mSmartTubeUpdater);
             }
         });
+        mMokoCard.primaryButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onPrimaryClicked(mMokoUpdater);
+            }
+        });
         mApupCard.primaryButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -157,9 +181,11 @@ public class MainActivity extends Activity {
 
         if (mSupported) {
             mSmartTubeCard.checkButton.requestFocus();
-            // Auto-check the main target once, like SmartTube used to do
-            // a few seconds after launch. Apup itself is checked manually.
+            // Auto-check every target once on launch. The checks queue on
+            // the single executor, so only one manifest is fetched at a time.
             mSmartTubeUpdater.check();
+            mMokoUpdater.check();
+            mApupUpdater.check();
         }
     }
 
@@ -170,6 +196,7 @@ public class MainActivity extends Activity {
         // versions may have changed while this screen was not visible.
         if (mSmartTubeUpdater != null) {
             mSmartTubeUpdater.refreshInstalledVersion();
+            mMokoUpdater.refreshInstalledVersion();
             mApupUpdater.refreshInstalledVersion();
             refreshAllCards();
         }
@@ -179,6 +206,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (mSmartTubeUpdater != null) {
             mSmartTubeUpdater.cancel();
+            mMokoUpdater.cancel();
             mApupUpdater.cancel();
         }
         if (mExecutor != null) {
@@ -200,12 +228,20 @@ public class MainActivity extends Activity {
 
     private void refreshAllCards() {
         refreshCard(mSmartTubeUpdater);
+        refreshCard(mMokoUpdater);
         refreshCard(mApupUpdater);
         refreshProgressVisibility();
     }
 
     private void refreshCard(Updater updater) {
-        CardViews card = updater == mSmartTubeUpdater ? mSmartTubeCard : mApupCard;
+        CardViews card;
+        if (updater == mSmartTubeUpdater) {
+            card = mSmartTubeCard;
+        } else if (updater == mMokoUpdater) {
+            card = mMokoCard;
+        } else {
+            card = mApupCard;
+        }
 
         if (updater.isInstalledPresent()) {
             card.installed.setText(getString(
@@ -278,6 +314,7 @@ public class MainActivity extends Activity {
 
     private void refreshProgressVisibility() {
         boolean downloading = mSmartTubeUpdater.getState() == Updater.State.DOWNLOADING
+                || mMokoUpdater.getState() == Updater.State.DOWNLOADING
                 || mApupUpdater.getState() == Updater.State.DOWNLOADING;
         if (!downloading) {
             mProgressLayout.setVisibility(View.GONE);
@@ -285,9 +322,13 @@ public class MainActivity extends Activity {
     }
 
     private String displayName(Updater updater) {
-        return updater == mSmartTubeUpdater
-                ? getString(R.string.smarttube_title)
-                : getString(R.string.apup_name);
+        if (updater == mSmartTubeUpdater) {
+            return getString(R.string.smarttube_title);
+        }
+        if (updater == mMokoUpdater) {
+            return getString(R.string.moko_title);
+        }
+        return getString(R.string.apup_name);
     }
 
     private String versionNameOrUnknown(String versionName) {

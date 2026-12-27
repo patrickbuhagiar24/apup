@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * carries the APK size and SHA-256 used for verification here.
  *
  * <p>All background work runs on the single executor owned by the activity,
- * so the two targets never download at the same time on this 1 GB RAM box.
+ * so the targets never download at the same time on this 1 GB RAM box.
  * Every state change is reported back on the main thread handler.
  */
 public final class Updater {

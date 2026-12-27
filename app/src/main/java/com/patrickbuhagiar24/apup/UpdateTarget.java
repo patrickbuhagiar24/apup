@@ -3,7 +3,7 @@ package com.patrickbuhagiar24.apup;
 /**
  * One app that Apup can update, and where its update comes from.
  *
- * <p>Both targets follow the update pattern prepared in the youtv project:
+ * <p>Every target follows the update pattern prepared in the youtv project:
  * a rolling GitHub release named {@code nightly} holds one APK plus an
  * {@code update.json} manifest (versionCode, versionName, sha256, size,
  * applicationId, minSdk, abi, apk). CI rewrites that release on every build
@@ -18,6 +18,14 @@ public final class UpdateTarget {
             "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/update.json",
             "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/",
             "SmartTube-armeabi-v7a.apk");
+
+    /** Moko (modified Kodi) as built by the moko project. */
+    public static final UpdateTarget MOKO = new UpdateTarget(
+            "moko",
+            "org.xbmc.kodi",
+            "https://github.com/patrickbuhagiar24/moko/releases/download/nightly/update.json",
+            "https://github.com/patrickbuhagiar24/moko/releases/download/nightly/",
+            "Moko-armeabi-v7a.apk");
 
     /** Apup itself, published by this project's own CI in the same way. */
     public static final UpdateTarget APUP = new UpdateTarget(

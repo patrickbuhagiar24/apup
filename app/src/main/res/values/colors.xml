@@ -9,6 +9,5 @@
     <color name="button_disabled">#2A323C</color>
     <color name="text_primary">#F2F5F7</color>
     <color name="text_secondary">#B8C2CC</color>
-    <color name="text_muted">#8A94A3</color>
     <color name="ic_launcher_background">#16324F</color>
 </resources>
