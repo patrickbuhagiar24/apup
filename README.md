@@ -2,8 +2,9 @@
 
 Apup is a small updater app for **one machine only**: the Amlogic p291 TV box.
 It is the companion updater for the [youtv](https://github.com/patrickbuhagiar24/youtv)
-project (SmartTube built for this device). SmartTube in youtv no longer updates
-itself, so Apup does that job from the outside: it checks the youtv nightly
+project (SmartTube) and the [moko](https://github.com/patrickbuhagiar24/moko)
+project (modified Kodi), both built for this device. Neither app updates
+itself, so Apup does that job from the outside: it checks each nightly
 release, downloads the new APK, verifies it, and hands it to the Android
 installer. Apup can also update itself from this repository's nightly release.
 
@@ -38,6 +39,7 @@ else:
 | Card | Application ID | Update source |
 | --- | --- | --- |
 | SmartTube | `org.smarttube.stable` | `patrickbuhagiar24/youtv` release `nightly` |
+| Moko | `org.xbmc.kodi` | `patrickbuhagiar24/moko` release `nightly` |
 | Apup (this app) | `com.patrickbuhagiar24.apup` | `patrickbuhagiar24/apup` release `nightly` |
 
 ## The update pattern (same as youtv)
@@ -82,12 +84,13 @@ and install the nightly build as a fresh install.
 
 1. Install `Apup-armeabi-v7a.apk` once (from the nightly release or a CI
    artifact; allow installs for Apup when Android asks).
-2. Open Apup. It checks SmartTube automatically and tells you whether an
-   update is available.
+2. Open Apup. Every card checks its target automatically and tells you
+   whether an update is available.
 3. Press **Download update**, wait for the download and verification, then
    press **Install update** and confirm in the system installer.
 
-Internet access is required. A SmartTube download is roughly 57 MB, so a
+Internet access is required. A SmartTube download is roughly 57 MB and a
+Moko download roughly 73 MB, so a
 working Wi-Fi connection (the box reports about 130 Mbps) makes this take
 well under a minute.
 
@@ -126,7 +129,7 @@ app/src/main/java/com/patrickbuhagiar24/apup/
   Updater.java        Per-target state machine: check -> download -> verify -> install
   UpdateClient.java   Manifest fetch + APK download (HttpURLConnection, streaming)
   UpdateManifest.java update.json parsing and validation
-  UpdateTarget.java   The two update targets and their nightly URLs
+  UpdateTarget.java   The update targets and their nightly URLs
   ApkVerifier.java    Size / SHA-256 / package / ABI checks before install
   ApkInstaller.java   FileProvider intent + "install unknown apps" handling
   Sha256.java         Streaming SHA-256 helpers
@@ -139,5 +142,5 @@ app/src/test/...      JVM unit tests for the logic above
 - Amlogic p291 only, by design. Other devices are rejected at build time
   (API 28, armeabi-v7a) and again at runtime (`DeviceGate`).
 - English only, by design.
-- Updates come from the two `nightly` releases listed above; there is no
+- Updates come from the `nightly` releases listed above; there is no
   manual URL entry and no unofficial mirror.

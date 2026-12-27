@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Apup Updater</string>
+    <string name="app_name">Apup</string>
 
     <string name="title">Apup — Application Updater</string>
     <string name="subtitle_supported">For Amlogic p291 only — Android 9 (API 28), armeabi-v7a.</string>
@@ -9,6 +9,7 @@
     <string name="unsupported_abi">This device does not report the armeabi-v7a ABI required by Amlogic p291 builds. Update checks are disabled.</string>
 
     <string name="smarttube_title">SmartTube</string>
+    <string name="moko_title">Moko</string>
     <string name="apup_title">Apup (this app)</string>
     <string name="apup_name">Apup</string>
 
@@ -38,5 +39,4 @@
     <string name="download_progress">%1$s — %2$s of %3$s (%4$d%%)</string>
     <string name="downloading_label">Downloading update…</string>
 
-    <string name="source_note">Updates come from the nightly releases of github.com/patrickbuhagiar24/youtv (SmartTube) and github.com/patrickbuhagiar24/apup (Apup), armeabi-v7a builds only.</string>
 </resources>

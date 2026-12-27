@@ -134,6 +134,15 @@ public class UpdateManifestTest {
     }
 
     @Test
+    public void mokoTargetManifestIsValidForMoko() throws Exception {
+        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
+                2290705, "org.xbmc.kodi", 28, "armeabi-v7a",
+                "Moko-armeabi-v7a.apk", 72527284L, SHA256));
+
+        assertNull(manifest.validate(UpdateTarget.MOKO, 28));
+    }
+
+    @Test
     public void apupTargetManifestIsValidForApup() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 1001, "com.patrickbuhagiar24.apup", 28, "armeabi-v7a",
