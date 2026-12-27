@@ -116,7 +116,7 @@ root folder (both are git-ignored):
 
 CI (`.github/workflows/CI.yml`) runs the unit tests, lint, and the release
 build on every push to `main` and on pull requests, uploads the APK as an
-artifact, and — on pushes to `main` only — publishes the `nightly` release
+artifact, and — on pushes or manual runs on `main` only — publishes the `nightly` release
 described above.
 
 ## Project layout
