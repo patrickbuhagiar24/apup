@@ -49,6 +49,37 @@ jobs:
           echo "storeFile=${{ github.workspace }}/key.jks" >> keystore.properties
           echo "${{ secrets.SIGNING_KEY }}" | base64 --decode > ${{ github.workspace }}/key.jks
 
+      # Fallback signing like the moko project: without repository secrets,
+      # sign with a debug keystore cached between runs, so every nightly
+      # keeps the same signing key and can be installed over the previous
+      # one. (youtv instead commits its keystore to the repo; apup keeps
+      # its private key out of git.) With secrets configured this fallback
+      # is skipped and the steps above sign with the real key.
+      - name: Cache debug keystore
+        if: ${{ env.HAS_SIGNING_KEY != 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: apup-debug-keystore-v1
+          restore-keys: |
+            apup-debug-keystore-
+
+      - name: Create debug keystore
+        if: ${{ env.HAS_SIGNING_KEY != 'true' }}
+        run: |
+          set -euo pipefail
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -keystore debug.keystore -alias androiddebugkey \
+              -dname "CN=Android Debug,O=Android,C=US" -keypass android -storepass android \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          {
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+            echo "storeFile=${{ github.workspace }}/debug.keystore"
+          } > keystore.properties
+
       - name: Grant Gradle permissions
         run: chmod +x gradlew
 

@@ -97,17 +97,23 @@ well under a minute.
 ## Build
 
 Requirements: JDK 17 (the CI uses Temurin 17) and the Android SDK
-(compileSdk 34, build-tools 33.0.2). No signing key is needed to build;
-without one the release APK is unsigned and cannot be installed.
+(compileSdk 34, build-tools 33.0.2). No signing key is needed to build:
+CI signs with the repository secrets when they are configured, and
+otherwise falls back to a debug keystore cached between runs (the moko
+pattern), so CI builds are always signed with a stable key.
 
 ```bash
 ./gradlew testReleaseUnitTest lintRelease assembleRelease
 ```
 
-To build an **installable** release, add the repository secrets below
-(the same names youtv uses, so the same keystore can be reused) and let CI
-do the signing, or create a local `keystore.properties` + `key.jks` in the
-root folder (both are git-ignored):
+Signing follows the moko pattern. When the repository secrets below are
+configured, CI signs with them (the same names youtv/moko use, so the same
+keystore can be reused across repos). When they are not, CI instead uses a
+debug keystore cached between runs (`apup-debug-keystore-v1`), which keeps
+the signing key stable across nightly builds without committing any
+private key to git (youtv commits its keystore instead). For a local
+build, create a `keystore.properties` + keystore file in the root folder
+(both are git-ignored):
 
 | Secret | Meaning |
 | --- | --- |
