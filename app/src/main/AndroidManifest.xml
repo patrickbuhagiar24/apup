@@ -15,12 +15,6 @@
         android:name="android.software.leanback"
         android:required="false" />
 
-    <!-- The target app is not ours: an explicit leanback intent is used to
-         open SmartTube, and the installer resolves the rest. -->
-    <queries>
-        <package android:name="org.smarttube.stable" />
-    </queries>
-
     <application
         android:allowBackup="false"
         android:banner="@drawable/banner"

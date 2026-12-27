@@ -86,7 +86,6 @@ and install the nightly build as a fresh install.
    update is available.
 3. Press **Download update**, wait for the download and verification, then
    press **Install update** and confirm in the system installer.
-4. Use **Open SmartTube** to launch SmartTube right after updating.
 
 Internet access is required. A SmartTube download is roughly 57 MB, so a
 working Wi-Fi connection (the box reports about 130 Mbps) makes this take
@@ -123,7 +122,7 @@ described above.
 
 ```
 app/src/main/java/com/patrickbuhagiar24/apup/
-  MainActivity.java   Single screen: two target cards, progress, open SmartTube
+  MainActivity.java   Single screen: one card per update target, shared progress
   Updater.java        Per-target state machine: check -> download -> verify -> install
   UpdateClient.java   Manifest fetch + APK download (HttpURLConnection, streaming)
   UpdateManifest.java update.json parsing and validation

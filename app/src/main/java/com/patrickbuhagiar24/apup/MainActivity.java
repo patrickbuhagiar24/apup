@@ -1,8 +1,6 @@
 package com.patrickbuhagiar24.apup;
 
 import android.app.Activity;
-import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,7 +10,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -38,7 +35,6 @@ public class MainActivity extends Activity {
     private LinearLayout mProgressLayout;
     private ProgressBar mProgressBar;
     private TextView mProgressText;
-    private Button mOpenSmartTubeButton;
 
     private CardViews mSmartTubeCard;
     private CardViews mApupCard;
@@ -67,7 +63,6 @@ public class MainActivity extends Activity {
         public void onStateChanged(Updater source) {
             refreshCard(source);
             refreshProgressVisibility();
-            refreshOpenSmartTubeButton();
         }
 
         @Override
@@ -96,7 +91,6 @@ public class MainActivity extends Activity {
         mProgressLayout = findViewById(R.id.progressLayout);
         mProgressBar = findViewById(R.id.progressBar);
         mProgressText = findViewById(R.id.progressText);
-        mOpenSmartTubeButton = findViewById(R.id.openSmartTubeButton);
 
         mSmartTubeCard = new CardViews(
                 findViewById(R.id.installedSmartTube),
@@ -158,12 +152,6 @@ public class MainActivity extends Activity {
                 onPrimaryClicked(mApupUpdater);
             }
         });
-        mOpenSmartTubeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openSmartTube();
-            }
-        });
 
         refreshAllCards();
 
@@ -214,7 +202,6 @@ public class MainActivity extends Activity {
         refreshCard(mSmartTubeUpdater);
         refreshCard(mApupUpdater);
         refreshProgressVisibility();
-        refreshOpenSmartTubeButton();
     }
 
     private void refreshCard(Updater updater) {
@@ -295,32 +282,6 @@ public class MainActivity extends Activity {
         if (!downloading) {
             mProgressLayout.setVisibility(View.GONE);
         }
-    }
-
-    private void refreshOpenSmartTubeButton() {
-        mOpenSmartTubeButton.setEnabled(mSmartTubeUpdater.isInstalledPresent());
-    }
-
-    private void openSmartTube() {
-        String packageName = UpdateTarget.SMART_TUBE.getApplicationId();
-        PackageManager packageManager = getPackageManager();
-
-        // SmartTube is a TV app: it launches through the leanback category.
-        Intent leanback = new Intent(Intent.ACTION_MAIN);
-        leanback.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        leanback.setPackage(packageName);
-        if (leanback.resolveActivity(packageManager) != null) {
-            startActivity(leanback);
-            return;
-        }
-
-        Intent launch = packageManager.getLaunchIntentForPackage(packageName);
-        if (launch != null) {
-            startActivity(launch);
-            return;
-        }
-
-        Toast.makeText(this, R.string.smarttube_open_failed, Toast.LENGTH_LONG).show();
     }
 
     private String displayName(Updater updater) {
