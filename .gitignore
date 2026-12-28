@@ -12,6 +12,7 @@ keystore.properties
 key.jks
 *.jks
 *.keystore
+*.p12
 
 # APKs are build outputs of CI releases, not source files
 *.apk
