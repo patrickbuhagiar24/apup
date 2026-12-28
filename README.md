@@ -97,30 +97,29 @@ well under a minute.
 ## Build
 
 Requirements: JDK 17 (the CI uses Temurin 17) and the Android SDK
-(compileSdk 34, build-tools 33.0.2). No signing key is needed to build:
-CI signs with the repository secrets when they are configured, and
-otherwise falls back to a debug keystore cached between runs (the moko
-pattern), so CI builds are always signed with a stable key.
+(compileSdk 34, build-tools 33.0.2). CI release builds are signed only
+from the repository secrets below; without them the release APK is
+unsigned.
 
 ```bash
 ./gradlew testReleaseUnitTest lintRelease assembleRelease
 ```
 
-Signing follows the moko pattern. When the repository secrets below are
-configured, CI signs with them (the same names youtv/moko use, so the same
-keystore can be reused across repos). When they are not, CI instead uses a
-debug keystore cached between runs (`apup-debug-keystore-v1`), which keeps
-the signing key stable across nightly builds without committing any
-private key to git (youtv commits its keystore instead). For a local
-build, create a `keystore.properties` + keystore file in the root folder
+Signing uses only the repository secrets below. CI decodes
+`BASE64_PKCS12_KEYSTORE` into `key.p12` and generates
+`keystore.properties` from `PASSWORD_KEYSTORE` and `ALIAS_KEYSTORE` — a
+PKCS12 keystore uses one password for both the store and the key, so
+`PASSWORD_KEYSTORE` feeds both password properties. There is no other
+signing path in CI: no committed keystore and no cached debug fallback.
+Without the secrets, CI release builds are unsigned. For a local build,
+create a `keystore.properties` + `.p12` keystore in the root folder
 (both are git-ignored):
 
 | Secret | Meaning |
 | --- | --- |
-| `SIGNING_KEY` | Base64-encoded `.jks` keystore |
-| `KEY_STORE_PASSWORD` | Keystore password |
-| `ALIAS` | Key alias |
-| `KEY_PASSWORD` | Key password |
+| `BASE64_PKCS12_KEYSTORE` | Base64-encoded PKCS12 keystore (`.p12`) |
+| `PASSWORD_KEYSTORE` | Keystore password (used for both store and key) |
+| `ALIAS_KEYSTORE` | Key alias |
 
 CI (`.github/workflows/CI.yml`) runs the unit tests, lint, and the release
 build on every push to `main` and on pull requests, uploads the APK as an
