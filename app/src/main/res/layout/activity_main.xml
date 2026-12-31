@@ -30,12 +30,13 @@
             <Button
                 android:id="@+id/checkAllButton"
                 style="@style/SecondaryButton"
-                android:layout_width="wrap_content"
+                android:layout_width="260dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="16dp"
                 android:layout_weight="0"
                 android:minHeight="48dp"
+                android:minWidth="260dp"
                 android:text="@string/check_for_updates" />
         </LinearLayout>
 
@@ -53,61 +54,62 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
 
-        <!-- SmartTube (from the youtv nightly release) -->
+        <!-- Youtv (from the youtv nightly release). The INSTALL/UPDATE
+             button sits at the middle right of the card, beside the text. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical"
+            android:orientation="horizontal"
             android:padding="18dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/CardTitleText"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
-                    android:text="@string/smarttube_title" />
+                    android:text="@string/youtv_title" />
 
-                <Button
-                    android:id="@+id/actionSmartTubeButton"
-                    style="@style/PrimaryButton"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/installedSmartTube"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="0"
-                    android:minWidth="120dp"
-                    android:enabled="false"
-                    android:text="@string/install" />
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/latestSmartTube"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:id="@+id/stateSmartTube"
+                    style="@style/StateText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/installedSmartTube"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/actionSmartTubeButton"
+                style="@style/PrimaryButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/latestSmartTube"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/stateSmartTube"
-                style="@style/StateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="16dp"
+                android:layout_weight="0"
+                android:minWidth="140dp"
+                android:enabled="false"
+                android:text="@string/install" />
 
         </LinearLayout>
 
@@ -117,55 +119,55 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical"
+            android:orientation="horizontal"
             android:padding="18dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/CardTitleText"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
                     android:text="@string/moko_title" />
 
-                <Button
-                    android:id="@+id/actionMokoButton"
-                    style="@style/PrimaryButton"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/installedMoko"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="0"
-                    android:minWidth="120dp"
-                    android:enabled="false"
-                    android:text="@string/install" />
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/latestMoko"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:id="@+id/stateMoko"
+                    style="@style/StateText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/installedMoko"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/actionMokoButton"
+                style="@style/PrimaryButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/latestMoko"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/stateMoko"
-                style="@style/StateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="16dp"
+                android:layout_weight="0"
+                android:minWidth="140dp"
+                android:enabled="false"
+                android:text="@string/install" />
 
         </LinearLayout>
 
@@ -175,55 +177,55 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical"
+            android:orientation="horizontal"
             android:padding="18dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/CardTitleText"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
                     android:text="@string/apup_title" />
 
-                <Button
-                    android:id="@+id/actionApupButton"
-                    style="@style/PrimaryButton"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/installedApup"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="0"
-                    android:minWidth="120dp"
-                    android:enabled="false"
-                    android:text="@string/install" />
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/latestApup"
+                    style="@style/BodyText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:id="@+id/stateApup"
+                    style="@style/StateText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/installedApup"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/actionApupButton"
+                style="@style/PrimaryButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/latestApup"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/stateApup"
-                style="@style/StateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" />
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="16dp"
+                android:layout_weight="0"
+                android:minWidth="140dp"
+                android:enabled="false"
+                android:text="@string/install" />
 
         </LinearLayout>
 

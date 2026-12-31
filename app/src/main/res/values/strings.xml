@@ -8,7 +8,7 @@
     <string name="unsupported_device">This app only works on the Amlogic p291. Update checks are disabled on this device.</string>
     <string name="unsupported_abi">This device does not report the armeabi-v7a ABI required by Amlogic p291 builds. Update checks are disabled.</string>
 
-    <string name="smarttube_title">SmartTube</string>
+    <string name="youtv_title">Youtv</string>
     <string name="moko_title">Moko</string>
     <string name="apup_title">Apup (this app)</string>
     <string name="apup_name">Apup</string>
