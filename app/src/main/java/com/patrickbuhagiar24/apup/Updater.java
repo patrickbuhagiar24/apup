@@ -64,6 +64,7 @@ public final class Updater {
     private volatile int mInstalledVersionCode = -1;
     private volatile String mInstalledVersionName;
     private volatile boolean mShowInstallHint;
+    private volatile boolean mAutoInstallLaunched;
 
     public Updater(UpdateTarget target, Context context, ExecutorService executor,
                    Handler mainHandler, Listener listener) {
@@ -126,6 +127,7 @@ public final class Updater {
         }
         refreshInstalledVersion();
         mDownloadedFile = null;
+        mAutoInstallLaunched = false;
         mCancelled.set(false);
         setState(State.CHECKING, null);
 
@@ -166,6 +168,7 @@ public final class Updater {
             return;
         }
 
+        mAutoInstallLaunched = false;
         mCancelled.set(false);
         setState(State.DOWNLOADING, null);
 
@@ -227,6 +230,24 @@ public final class Updater {
             setState(State.ERROR, messageOf(e));
             return false;
         }
+    }
+
+    /**
+     * Goes straight to the system installer once a download has finished
+     * and verified (state {@code READY_TO_INSTALL}). One-shot per download:
+     * if the installer is cancelled, or the install permission is missing
+     * (Settings is opened instead), the INSTALL button stays available for
+     * a manual retry.
+     *
+     * @return true when the installer was opened
+     */
+    public boolean tryAutoInstall(Activity activity) {
+        if (mState != State.READY_TO_INSTALL || mDownloadedFile == null
+                || mAutoInstallLaunched) {
+            return false;
+        }
+        mAutoInstallLaunched = true;
+        return install(activity);
     }
 
     /** Cancels a running download. The shared executor belongs to the activity. */
