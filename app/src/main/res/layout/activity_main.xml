@@ -13,12 +13,31 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
-            android:id="@+id/titleText"
-            style="@style/TitleText"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/title" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/titleText"
+                style="@style/TitleText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1"
+                android:text="@string/title" />
+
+            <Button
+                android:id="@+id/checkAllButton"
+                style="@style/SecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="16dp"
+                android:layout_weight="0"
+                android:minHeight="48dp"
+                android:text="@string/check_for_updates" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/deviceText"
@@ -43,11 +62,31 @@
             android:orientation="vertical"
             android:padding="18dp">
 
-            <TextView
-                style="@style/CardTitleText"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/smarttube_title" />
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitleText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:text="@string/smarttube_title" />
+
+                <Button
+                    android:id="@+id/actionSmartTubeButton"
+                    style="@style/PrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="0"
+                    android:minWidth="120dp"
+                    android:enabled="false"
+                    android:text="@string/install" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/installedSmartTube"
@@ -70,24 +109,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/checkSmartTubeButton"
-                    style="@style/SecondaryButton"
-                    android:text="@string/check_for_updates" />
-
-                <Button
-                    android:id="@+id/primarySmartTubeButton"
-                    style="@style/PrimaryButton"
-                    android:layout_marginStart="12dp"
-                    android:enabled="false"
-                    android:text="@string/download_update" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Moko (from the moko nightly release) -->
@@ -99,11 +120,31 @@
             android:orientation="vertical"
             android:padding="18dp">
 
-            <TextView
-                style="@style/CardTitleText"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/moko_title" />
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitleText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:text="@string/moko_title" />
+
+                <Button
+                    android:id="@+id/actionMokoButton"
+                    style="@style/PrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="0"
+                    android:minWidth="120dp"
+                    android:enabled="false"
+                    android:text="@string/install" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/installedMoko"
@@ -126,24 +167,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/checkMokoButton"
-                    style="@style/SecondaryButton"
-                    android:text="@string/check_for_updates" />
-
-                <Button
-                    android:id="@+id/primaryMokoButton"
-                    style="@style/PrimaryButton"
-                    android:layout_marginStart="12dp"
-                    android:enabled="false"
-                    android:text="@string/download_update" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Apup itself (from this project's nightly release) -->
@@ -155,11 +178,31 @@
             android:orientation="vertical"
             android:padding="18dp">
 
-            <TextView
-                style="@style/CardTitleText"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/apup_title" />
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitleText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:text="@string/apup_title" />
+
+                <Button
+                    android:id="@+id/actionApupButton"
+                    style="@style/PrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="0"
+                    android:minWidth="120dp"
+                    android:enabled="false"
+                    android:text="@string/install" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/installedApup"
@@ -182,24 +225,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/checkApupButton"
-                    style="@style/SecondaryButton"
-                    android:text="@string/check_for_updates" />
-
-                <Button
-                    android:id="@+id/primaryApupButton"
-                    style="@style/PrimaryButton"
-                    android:layout_marginStart="12dp"
-                    android:enabled="false"
-                    android:text="@string/download_update" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Download progress (shared: only one download runs at a time) -->

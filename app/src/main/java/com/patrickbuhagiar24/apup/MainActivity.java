@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private LinearLayout mProgressLayout;
     private ProgressBar mProgressBar;
     private TextView mProgressText;
+    private Button mCheckAllButton;
 
     private CardViews mSmartTubeCard;
     private CardViews mMokoCard;
@@ -47,18 +48,13 @@ public class MainActivity extends Activity {
         final TextView installed;
         final TextView latest;
         final TextView state;
-        final Button checkButton;
-        final Button primaryButton;
-        final String downloadName;
+        final Button actionButton;
 
-        CardViews(TextView installed, TextView latest, TextView state,
-                  Button checkButton, Button primaryButton, String downloadName) {
+        CardViews(TextView installed, TextView latest, TextView state, Button actionButton) {
             this.installed = installed;
             this.latest = latest;
             this.state = state;
-            this.checkButton = checkButton;
-            this.primaryButton = primaryButton;
-            this.downloadName = downloadName;
+            this.actionButton = actionButton;
         }
     }
 
@@ -67,6 +63,7 @@ public class MainActivity extends Activity {
         public void onStateChanged(Updater source) {
             refreshCard(source);
             refreshProgressVisibility();
+            refreshCheckAllButton();
         }
 
         @Override
@@ -95,28 +92,23 @@ public class MainActivity extends Activity {
         mProgressLayout = findViewById(R.id.progressLayout);
         mProgressBar = findViewById(R.id.progressBar);
         mProgressText = findViewById(R.id.progressText);
+        mCheckAllButton = findViewById(R.id.checkAllButton);
 
         mSmartTubeCard = new CardViews(
                 findViewById(R.id.installedSmartTube),
                 findViewById(R.id.latestSmartTube),
                 findViewById(R.id.stateSmartTube),
-                findViewById(R.id.checkSmartTubeButton),
-                findViewById(R.id.primarySmartTubeButton),
-                getString(R.string.smarttube_title));
+                findViewById(R.id.actionSmartTubeButton));
         mMokoCard = new CardViews(
                 findViewById(R.id.installedMoko),
                 findViewById(R.id.latestMoko),
                 findViewById(R.id.stateMoko),
-                findViewById(R.id.checkMokoButton),
-                findViewById(R.id.primaryMokoButton),
-                getString(R.string.moko_title));
+                findViewById(R.id.actionMokoButton));
         mApupCard = new CardViews(
                 findViewById(R.id.installedApup),
                 findViewById(R.id.latestApup),
                 findViewById(R.id.stateApup),
-                findViewById(R.id.checkApupButton),
-                findViewById(R.id.primaryApupButton),
-                getString(R.string.apup_name));
+                findViewById(R.id.actionApupButton));
 
         deviceText.setText(getString(
                 R.string.device_line,
@@ -140,47 +132,35 @@ public class MainActivity extends Activity {
         mMokoUpdater = new Updater(UpdateTarget.MOKO, this, mExecutor, mainHandler, mListener);
         mApupUpdater = new Updater(UpdateTarget.APUP, this, mExecutor, mainHandler, mListener);
 
-        mSmartTubeCard.checkButton.setOnClickListener(new View.OnClickListener() {
+        mCheckAllButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mSmartTubeUpdater.check();
+                checkAllUpdates();
             }
         });
-        mMokoCard.checkButton.setOnClickListener(new View.OnClickListener() {
+        mSmartTubeCard.actionButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mMokoUpdater.check();
+                onActionClicked(mSmartTubeUpdater);
             }
         });
-        mApupCard.checkButton.setOnClickListener(new View.OnClickListener() {
+        mMokoCard.actionButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mApupUpdater.check();
+                onActionClicked(mMokoUpdater);
             }
         });
-        mSmartTubeCard.primaryButton.setOnClickListener(new View.OnClickListener() {
+        mApupCard.actionButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onPrimaryClicked(mSmartTubeUpdater);
-            }
-        });
-        mMokoCard.primaryButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                onPrimaryClicked(mMokoUpdater);
-            }
-        });
-        mApupCard.primaryButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                onPrimaryClicked(mApupUpdater);
+                onActionClicked(mApupUpdater);
             }
         });
 
         refreshAllCards();
 
         if (mSupported) {
-            mSmartTubeCard.checkButton.requestFocus();
+            mCheckAllButton.requestFocus();
             // Auto-check every target once on launch. The checks queue on
             // the single executor, so only one manifest is fetched at a time.
             mSmartTubeUpdater.check();
@@ -215,7 +195,16 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private void onPrimaryClicked(Updater updater) {
+    private void checkAllUpdates() {
+        if (!mSupported) {
+            return;
+        }
+        mSmartTubeUpdater.check();
+        mMokoUpdater.check();
+        mApupUpdater.check();
+    }
+
+    private void onActionClicked(Updater updater) {
         if (!mSupported || updater.isBusy()) {
             return;
         }
@@ -231,6 +220,7 @@ public class MainActivity extends Activity {
         refreshCard(mMokoUpdater);
         refreshCard(mApupUpdater);
         refreshProgressVisibility();
+        refreshCheckAllButton();
     }
 
     private void refreshCard(Updater updater) {
@@ -263,25 +253,27 @@ public class MainActivity extends Activity {
         card.state.setText(stateText(updater));
 
         boolean busy = updater.isBusy();
-        card.checkButton.setEnabled(mSupported && !busy);
-        card.checkButton.setText(manifest != null ? R.string.check_again : R.string.check_for_updates);
+        boolean hasNewer = manifest != null
+                && (!updater.isInstalledPresent()
+                || manifest.isNewerThan(updater.getInstalledVersionCode()));
 
-        if (busy) {
-            card.primaryButton.setEnabled(false);
-            card.primaryButton.setText(R.string.please_wait);
-        } else if (updater.getState() == Updater.State.READY_TO_INSTALL) {
-            card.primaryButton.setEnabled(mSupported);
-            card.primaryButton.setText(R.string.install_update);
+        // One action button per card, at the top right: UPDATE while a newer
+        // build is waiting to be downloaded, INSTALL to install a fresh app
+        // or a downloaded update. Disabled while busy, when the installed
+        // app is already up to date, and on error (retry with the global
+        // Check for updates button at the top).
+        if (updater.getState() == Updater.State.READY_TO_INSTALL) {
+            card.actionButton.setEnabled(mSupported);
+            card.actionButton.setText(R.string.install);
         } else if (updater.getState() == Updater.State.UPDATE_AVAILABLE) {
-            card.primaryButton.setEnabled(mSupported);
-            if (updater.isInstalledPresent()) {
-                card.primaryButton.setText(R.string.download_update);
-            } else {
-                card.primaryButton.setText(getString(R.string.download_app, card.downloadName));
-            }
+            card.actionButton.setEnabled(mSupported);
+            card.actionButton.setText(updater.isInstalledPresent() ? R.string.update : R.string.install);
+        } else if (busy) {
+            card.actionButton.setEnabled(false);
+            card.actionButton.setText(hasNewer && updater.isInstalledPresent() ? R.string.update : R.string.install);
         } else {
-            card.primaryButton.setEnabled(false);
-            card.primaryButton.setText(R.string.download_update);
+            card.actionButton.setEnabled(false);
+            card.actionButton.setText(hasNewer && updater.isInstalledPresent() ? R.string.update : R.string.install);
         }
     }
 
@@ -310,6 +302,13 @@ public class MainActivity extends Activity {
             default:
                 return getString(R.string.state_unknown);
         }
+    }
+
+    private void refreshCheckAllButton() {
+        boolean busy = mSmartTubeUpdater.isBusy()
+                || mMokoUpdater.isBusy()
+                || mApupUpdater.isBusy();
+        mCheckAllButton.setEnabled(mSupported && !busy);
     }
 
     private void refreshProgressVisibility() {
