@@ -19,10 +19,10 @@ import java.util.concurrent.ThreadFactory;
 /**
  * Single-screen updater for the Amlogic p291.
  *
- * <p>One card per update target (SmartTube from the youtv nightly
+ * <p>One card per update target (Youtv from the youtv nightly
  * release, Moko from the moko nightly release, and Apup itself). On
  * launch every card checks for an update automatically — the same idea
- * as the delayed check SmartTube used to run after start, except that
+ * as the delayed check Youtv used to run after start, except that
  * checking is now this app's one job. The checks queue on one executor,
  * so they never hit the network at the same time.
  */
@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
 
     private String displayName(Updater updater) {
         if (updater == mSmartTubeUpdater) {
-            return getString(R.string.smarttube_title);
+            return getString(R.string.youtv_title);
         }
         if (updater == mMokoUpdater) {
             return getString(R.string.moko_title);

@@ -2,7 +2,7 @@
 
 Apup is a small updater app for **one machine only**: the Amlogic p291 TV box.
 It is the companion updater for the [youtv](https://github.com/patrickbuhagiar24/youtv)
-project (SmartTube) and the [moko](https://github.com/patrickbuhagiar24/moko)
+project (Youtv) and the [moko](https://github.com/patrickbuhagiar24/moko)
 project (modified Kodi), both built for this device. Neither app updates
 itself, so Apup does that job from the outside: it checks each nightly
 release, downloads the new APK, verifies it, and hands it to the Android
@@ -38,7 +38,7 @@ else:
 
 | Card | Application ID | Update source |
 | --- | --- | --- |
-| SmartTube | `org.smarttube.stable` | `patrickbuhagiar24/youtv` release `nightly` |
+| Youtv | `org.smarttube.stable` | `patrickbuhagiar24/youtv` release `nightly` |
 | Moko | `org.xbmc.kodi` | `patrickbuhagiar24/moko` release `nightly` |
 | Apup (this app) | `com.patrickbuhagiar24.apup` | `patrickbuhagiar24/apup` release `nightly` |
 
@@ -58,7 +58,7 @@ else:
    expected APK file name, plausible size, 64-char hex SHA-256), then
    compares its `versionCode` with the installed app (read through the
    package manager). Newer means "update available"; equal or older means
-   "you are up to date". If SmartTube is not installed at all, Apup offers
+   "you are up to date". If Youtv is not installed at all, Apup offers
    a fresh download instead.
 4. **Download.** The APK streams to `cacheDir/updates` through a temporary
    file (free space is checked first). Progress is shown as a percentage.
@@ -74,10 +74,10 @@ else:
    user must allow "install unknown apps" for Apup once; Apup opens that
    Settings page when needed.
 
-Note: installing over an existing SmartTube requires the same signing key
+Note: installing over an existing Youtv requires the same signing key
 as the youtv CI builds. That is enforced by Android, not by Apup. If Apup
 reports that the installed app was signed with a different key (for
-example an older official build), uninstall SmartTube once, then download
+example an older official build), uninstall Youtv once, then download
 and install the nightly build as a fresh install.
 
 ## Usage
@@ -92,7 +92,7 @@ and install the nightly build as a fresh install.
    in the system installer. A card whose app is not installed yet reads
    **Install** from the start.
 
-Internet access is required. A SmartTube download is roughly 57 MB and a
+Internet access is required. A Youtv download is roughly 57 MB and a
 Moko download roughly 73 MB, so a
 working Wi-Fi connection (the box reports about 130 Mbps) makes this take
 well under a minute.
