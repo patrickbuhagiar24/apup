@@ -85,9 +85,12 @@ and install the nightly build as a fresh install.
 1. Install `Apup-armeabi-v7a.apk` once (from the nightly release or a CI
    artifact; allow installs for Apup when Android asks).
 2. Open Apup. Every card checks its target automatically and tells you
-   whether an update is available.
-3. Press **Download update**, wait for the download and verification, then
-   press **Install update** and confirm in the system installer.
+   whether an update is available. Press **Check for updates** (top right,
+   next to the title) to check again at any time.
+3. If an update is available, its card button reads **Update**: press it
+   to download and verify the new APK, then press **Install** and confirm
+   in the system installer. A card whose app is not installed yet reads
+   **Install** from the start.
 
 Internet access is required. A SmartTube download is roughly 57 MB and a
 Moko download roughly 73 MB, so a

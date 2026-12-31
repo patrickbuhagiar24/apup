@@ -30,11 +30,8 @@
     <string name="install_hint">Allow Apup to install apps in Android Settings, then tap Install update again.</string>
 
     <string name="check_for_updates">Check for updates</string>
-    <string name="check_again">Check again</string>
-    <string name="download_update">Download update</string>
-    <string name="download_app">Download %1$s</string>
-    <string name="install_update">Install update</string>
-    <string name="please_wait">Please wait…</string>
+    <string name="install">Install</string>
+    <string name="update">Update</string>
 
     <string name="download_progress">%1$s — %2$s of %3$s (%4$d%%)</string>
     <string name="downloading_label">Downloading update…</string>
