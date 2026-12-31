@@ -11,13 +11,13 @@ package com.patrickbuhagiar24.apup;
  */
 public final class UpdateTarget {
 
-    /** SmartTube as built by the youtv project (flavor ststable). */
+    /** Youtv (SmartTube flavor ststable) as built by the youtv project. */
     public static final UpdateTarget SMART_TUBE = new UpdateTarget(
             "smarttube",
             "org.smarttube.stable",
             "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/update.json",
             "https://github.com/patrickbuhagiar24/youtv/releases/download/nightly/",
-            "SmartTube-armeabi-v7a.apk");
+            "Youtv-armeabi-v7a.apk");
 
     /** Moko (modified Kodi) as built by the moko project. */
     public static final UpdateTarget MOKO = new UpdateTarget(

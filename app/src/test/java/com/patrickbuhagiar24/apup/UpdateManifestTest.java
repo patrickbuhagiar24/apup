@@ -28,15 +28,15 @@ public class UpdateManifestTest {
                 + "}";
     }
 
-    private static UpdateManifest smartTubeManifest() throws JSONException {
+    private static UpdateManifest youtvManifest() throws JSONException {
         return UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, SHA256));
+                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
     }
 
     @Test
     public void parseReadsAllFields() throws Exception {
-        UpdateManifest manifest = smartTubeManifest();
+        UpdateManifest manifest = youtvManifest();
 
         assertEquals(2524, manifest.getVersionCode());
         assertEquals("33.02-nightly-32", manifest.getVersionName());
@@ -45,7 +45,7 @@ public class UpdateManifestTest {
         assertEquals("org.smarttube.stable", manifest.getApplicationId());
         assertEquals(28, manifest.getMinSdk());
         assertEquals("armeabi-v7a", manifest.getAbi());
-        assertEquals("SmartTube-armeabi-v7a.apk", manifest.getApk());
+        assertEquals("Youtv-armeabi-v7a.apk", manifest.getApk());
     }
 
     @Test
@@ -60,14 +60,14 @@ public class UpdateManifestTest {
 
     @Test
     public void validManifestPassesValidation() throws Exception {
-        assertNull(smartTubeManifest().validate(UpdateTarget.SMART_TUBE, 28));
+        assertNull(youtvManifest().validate(UpdateTarget.SMART_TUBE, 28));
     }
 
     @Test
     public void manifestForAnotherAppIsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "com.example.other", 28, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, SHA256));
+                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
 
         assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
     }
@@ -76,7 +76,7 @@ public class UpdateManifestTest {
     public void manifestForAnotherAbiIsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 28, "arm64-v8a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, SHA256));
+                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
 
         assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
     }
@@ -85,9 +85,9 @@ public class UpdateManifestTest {
     public void manifestWithUnexpectedApkNameIsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, SHA256));
+                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
 
-        // The SmartTube manifest must not be usable for the Apup target.
+        // The Youtv manifest must not be usable for the Apup target.
         assertNotNull(manifest.validate(UpdateTarget.APUP, 28));
     }
 
@@ -95,7 +95,7 @@ public class UpdateManifestTest {
     public void manifestNeedingNewerAndroidIsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 29, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, SHA256));
+                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
 
         assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
     }
@@ -104,7 +104,7 @@ public class UpdateManifestTest {
     public void manifestWithTinySizeIsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 10L, SHA256));
+                "Youtv-armeabi-v7a.apk", 10L, SHA256));
 
         assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
     }
@@ -113,24 +113,24 @@ public class UpdateManifestTest {
     public void manifestWithBadSha256IsRejected() throws Exception {
         UpdateManifest manifest = UpdateManifest.parse(manifestJson(
                 2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "SmartTube-armeabi-v7a.apk", 57020948L, "not-a-hash"));
+                "Youtv-armeabi-v7a.apk", 57020948L, "not-a-hash"));
 
         assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
     }
 
     @Test
     public void newerVersionCodeIsAnUpdate() throws Exception {
-        assertTrue(smartTubeManifest().isNewerThan(2523));
+        assertTrue(youtvManifest().isNewerThan(2523));
     }
 
     @Test
     public void sameVersionCodeIsNotAnUpdate() throws Exception {
-        assertTrue(!smartTubeManifest().isNewerThan(2524));
+        assertTrue(!youtvManifest().isNewerThan(2524));
     }
 
     @Test
     public void olderVersionCodeIsNotAnUpdate() throws Exception {
-        assertTrue(!smartTubeManifest().isNewerThan(3000));
+        assertTrue(!youtvManifest().isNewerThan(3000));
     }
 
     @Test

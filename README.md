@@ -70,7 +70,10 @@ else:
 6. **Install.** The verified APK is served to the system installer through a
    `FileProvider` (`<applicationId>.update_provider`) with an
    `ACTION_VIEW` intent for `application/vnd.android.package-archive` —
-   the same flow the original SmartTube updater used. On Android 8+ the
+   the same flow the original SmartTube updater used. Once the installed
+   version reaches the downloaded build, Apup deletes the downloaded APK
+   from its cache; if the install is cancelled, the verified file is kept
+   so Install can be pressed again without downloading. On Android 8+ the
    user must allow "install unknown apps" for Apup once; Apup opens that
    Settings page when needed.
 
