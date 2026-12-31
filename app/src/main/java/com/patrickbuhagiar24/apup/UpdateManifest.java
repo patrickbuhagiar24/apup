@@ -14,11 +14,11 @@ import java.util.Locale;
  *   "versionCode": 2524,
  *   "versionName": "33.02-nightly-32",
  *   "sha256": "0123...64 hex chars...",
- *   "size": 57020948,
+ *   "size": 57020964,
  *   "applicationId": "org.smarttube.stable",
  *   "minSdk": 28,
  *   "abi": "armeabi-v7a",
- *   "apk": "SmartTube-armeabi-v7a.apk"
+ *   "apk": "Youtv-armeabi-v7a.apk"
  * }
  * </pre>
  *
@@ -28,7 +28,7 @@ import java.util.Locale;
  */
 public final class UpdateManifest {
 
-    /** Smallest APK we accept. A real SmartTube build is tens of MB. */
+    /** Smallest APK we accept. A real Youtv build is tens of MB. */
     public static final long MIN_APK_SIZE_BYTES = 1_000_000L;
 
     private final int mVersionCode;

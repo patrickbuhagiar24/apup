@@ -88,6 +88,36 @@ public final class Updater {
             mInstalledVersionCode = -1;
             mInstalledVersionName = null;
         }
+        cleanupDownloadedFileIfInstalled();
+    }
+
+    /**
+     * Deletes the downloaded APK once the installed app has reached the
+     * downloaded build (the user finished installing it). This runs whenever
+     * the installed version is refreshed, notably onResume after returning
+     * from the system installer. A cancelled install keeps the file, so the
+     * INSTALL button can retry without downloading again.
+     */
+    private void cleanupDownloadedFileIfInstalled() {
+        File file = mDownloadedFile;
+        if (file == null || mManifest == null || !mInstalledPresent
+                || mInstalledVersionCode < mManifest.getVersionCode()) {
+            return;
+        }
+        if (file.isFile() && !file.delete()) {
+            return;
+        }
+        mDownloadedFile = null;
+        if (mState == State.READY_TO_INSTALL) {
+            setState(State.UP_TO_DATE, null);
+        }
+    }
+
+    private static void deleteDownloadedFileQuietly(File file) {
+        if (file != null && file.isFile()) {
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+        }
     }
 
     public void check() {
@@ -113,6 +143,7 @@ public final class Updater {
                     if (!mInstalledPresent || manifest.isNewerThan(mInstalledVersionCode)) {
                         setState(State.UPDATE_AVAILABLE, null);
                     } else {
+                        deleteDownloadedFileQuietly(downloadDestination());
                         setState(State.UP_TO_DATE, null);
                     }
                 } catch (Exception e) {
