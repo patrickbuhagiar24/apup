@@ -64,6 +64,12 @@ public class MainActivity extends Activity {
             refreshCard(source);
             refreshProgressVisibility();
             refreshCheckAllButton();
+            // Download finished and verified: install right away instead of
+            // waiting for a second press on the INSTALL button.
+            if (mSupported && !MainActivity.this.isFinishing()
+                    && !MainActivity.this.isDestroyed()) {
+                source.tryAutoInstall(MainActivity.this);
+            }
         }
 
         @Override

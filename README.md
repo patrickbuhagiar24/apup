@@ -91,9 +91,11 @@ and install the nightly build as a fresh install.
    whether an update is available. Press **Check for updates** (top right,
    next to the title) to check again at any time.
 3. If an update is available, its card button reads **Update**: press it
-   to download and verify the new APK, then press **Install** and confirm
-   in the system installer. A card whose app is not installed yet reads
-   **Install** from the start.
+   to download and verify the new APK; the system installer then opens
+   automatically so you only have to confirm there. If you cancel the
+   installer, the button reads **Install** and can be pressed to retry
+   without downloading again. A card whose app is not installed yet reads
+   **Install** from the start and follows the same flow.
 
 Internet access is required. A Youtv download is roughly 57 MB and a
 Moko download roughly 73 MB, so a
