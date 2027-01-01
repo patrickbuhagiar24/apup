@@ -249,9 +249,13 @@ public class MainActivity extends Activity {
         }
 
         UpdateManifest manifest = updater.getManifest();
-        if (manifest != null) {
+        if (manifest != null && manifest.getVersionName().length() > 0) {
             card.latest.setText(getString(
                     R.string.latest_version, manifest.getVersionName(), manifest.getVersionCode()));
+        } else if (manifest != null) {
+            // Current 2-field manifests carry no versionName: show the code.
+            card.latest.setText(getString(
+                    R.string.latest_version_code, manifest.getVersionCode()));
         } else {
             card.latest.setText(R.string.latest_not_checked);
         }

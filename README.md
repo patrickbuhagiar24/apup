@@ -46,16 +46,17 @@ else:
 
 1. **Nightly release as the update source.** Every CI build on the default
    branch rewrites a rolling GitHub release called `nightly`. It holds one
-   APK plus an `update.json` manifest:
-   `versionCode`, `versionName`, `sha256`, `size`, `applicationId`,
-   `minSdk`, `abi`, `apk`.
+   APK plus a 2-field `update.json` manifest (`versionCode`, `sha256`).
+   Everything else is fixed per target in Apup (applicationId, APK file
+   name) or read from the downloaded APK itself (package, minSdk, ABIs).
+   Older nightly manifests with extra fields are still accepted; the
+   extra fields are ignored.
 2. **Monotonic versionCode.** youtv CI builds `2492 + run_number`, this
    project builds `1000 + run_number`, so a new build can always be
    installed over the previous one. The version name gets a
    `-nightly-<run_number>` suffix.
 3. **Check.** Apup fetches `update.json` from the nightly release, validates
-   it (right `applicationId`, `abi` is `armeabi-v7a`, `minSdk` fits API 28,
-   expected APK file name, plausible size, 64-char hex SHA-256), then
+   it (positive `versionCode`, 64-char hex SHA-256), then
    compares its `versionCode` with the installed app (read through the
    package manager). Newer means "update available"; equal or older means
    "you are up to date". If Youtv is not installed at all, Apup offers
@@ -63,9 +64,10 @@ else:
 4. **Download.** The APK streams to `cacheDir/updates` through a temporary
    file (free space is checked first). Progress is shown as a percentage.
    Only one download runs at a time.
-5. **Verify before install.** Exact size and SHA-256 against the manifest,
-   package name and `versionCode` from the APK itself, `minSdk`, and no
-   native libraries for any architecture other than `armeabi-v7a`. A file
+5. **Verify before install.** SHA-256 against the manifest, package name
+   (the target's fixed applicationId) and `versionCode` from the APK
+   itself, the APK's own `minSdk`, and no native libraries for any
+   architecture other than `armeabi-v7a`. A file
    that fails any check is deleted and never reaches the installer.
 6. **Install.** The verified APK is served to the system installer through a
    `FileProvider` (`<applicationId>.update_provider`) with an
@@ -143,7 +145,7 @@ app/src/main/java/com/patrickbuhagiar24/apup/
   UpdateClient.java   Manifest fetch + APK download (HttpURLConnection, streaming)
   UpdateManifest.java update.json parsing and validation
   UpdateTarget.java   The update targets and their nightly URLs
-  ApkVerifier.java    Size / SHA-256 / package / ABI checks before install
+  ApkVerifier.java    SHA-256 / package / minSdk / ABI checks before install
   ApkInstaller.java   FileProvider intent + "install unknown apps" handling
   Sha256.java         Streaming SHA-256 helpers
   DeviceGate.java     Amlogic p291 + armeabi-v7a runtime gate

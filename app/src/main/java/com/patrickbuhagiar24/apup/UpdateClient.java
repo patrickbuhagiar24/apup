@@ -44,11 +44,10 @@ final class UpdateClient {
      * so a cancelled or failed download never leaves a half-written APK
      * where the verified file is expected.
      *
-     * @param expectedSizeBytes manifest size, or 0 when unknown
-     * @param cancelled         checked between chunks; aborts the download
+     * @param cancelled checked between chunks; aborts the download
      * @return the destination file
      */
-    static File download(String url, File destination, long expectedSizeBytes,
+    static File download(String url, File destination,
                          ProgressListener listener, BooleanSupplier cancelled) throws IOException {
         File parent = destination.getParentFile();
         if (parent != null && !parent.exists()) {
@@ -65,7 +64,7 @@ final class UpdateClient {
                 throw new IOException("HTTP " + status + " while downloading " + url);
             }
 
-            long total = expectedSizeBytes > 0 ? expectedSizeBytes : connection.getContentLengthLong();
+            long total = connection.getContentLengthLong();
             input = connection.getInputStream();
             output = new FileOutputStream(temp);
 
@@ -92,9 +91,6 @@ final class UpdateClient {
 
             if (temp.length() == 0) {
                 throw new IOException("Downloaded file is empty.");
-            }
-            if (expectedSizeBytes > 0 && temp.length() != expectedSizeBytes) {
-                throw new IOException("Downloaded file size does not match the update manifest.");
             }
             if (!temp.renameTo(destination)) {
                 throw new IOException("Could not save the downloaded file.");

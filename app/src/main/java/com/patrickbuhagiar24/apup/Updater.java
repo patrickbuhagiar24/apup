@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.StatFs;
 
@@ -22,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * the APK, check the package, then install. The difference is that the
  * comparison is against {@code org.smarttube.stable} (readable through the
  * package manager), and the nightly manifest from youtv additionally
- * carries the APK size and SHA-256 used for verification here.
+ * carries the APK SHA-256 used for verification here.
  *
  * <p>All background work runs on the single executor owned by the activity,
  * so the targets never download at the same time on this 1 GB RAM box.
@@ -136,7 +135,7 @@ public final class Updater {
             public void run() {
                 try {
                     UpdateManifest manifest = UpdateClient.fetchManifest(mTarget.getManifestUrl());
-                    String error = manifest.validate(mTarget, Build.VERSION.SDK_INT);
+                    String error = manifest.validate();
                     if (error != null) {
                         throw new IllegalStateException(error);
                     }
@@ -160,9 +159,11 @@ public final class Updater {
             return;
         }
 
-        File destination = downloadDestination();
         long freeBytes = freeSpaceBytes();
-        if (freeBytes > 0 && freeBytes < mManifest.getSizeBytes() + FREE_SPACE_MARGIN_BYTES) {
+        // The 2-field manifest carries no APK size, so only the safety
+        // margin is checked up front; a disk that fills mid-download
+        // surfaces as a normal download error.
+        if (freeBytes > 0 && freeBytes < FREE_SPACE_MARGIN_BYTES) {
             setState(State.ERROR, "Not enough free space to download this update. "
                     + "Free up space and try again.");
             return;
@@ -178,9 +179,8 @@ public final class Updater {
             public void run() {
                 try {
                     File file = UpdateClient.download(
-                            mTarget.apkUrl(manifest.getApk()),
+                            mTarget.apkUrl(mTarget.getApkFileName()),
                             downloadDestination(),
-                            manifest.getSizeBytes(),
                             new UpdateClient.ProgressListener() {
                                 @Override
                                 public void onProgress(int percent, long downloadedBytes, long totalBytes) {
@@ -189,7 +189,7 @@ public final class Updater {
                             },
                             mCancelled::get);
 
-                    String error = ApkVerifier.verifyDownload(mContext, file, manifest);
+                    String error = ApkVerifier.verifyDownload(mContext, file, manifest, mTarget);
                     if (error != null) {
                         //noinspection ResultOfMethodCallIgnored
                         file.delete();
@@ -260,7 +260,7 @@ public final class Updater {
     }
 
     private File downloadDestination() {
-        return new File(new File(mContext.getCacheDir(), "updates"), mManifest.getApk());
+        return new File(new File(mContext.getCacheDir(), "updates"), mTarget.getApkFileName());
     }
 
     private long freeSpaceBytes() {

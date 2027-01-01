@@ -8,23 +8,24 @@ import java.util.Locale;
 /**
  * The {@code update.json} file published next to each nightly APK.
  *
- * <p>Example (as written by the youtv CI):
+ * <p>It deliberately carries only the two facts Apup cannot know on its
+ * own: the latest {@code versionCode} (to decide whether an update exists
+ * without downloading tens of MB first) and the APK's {@code sha256}
+ * (to prove the downloaded file is exactly the CI build). Everything else
+ * is fixed by the {@link UpdateTarget} (applicationId, APK file name) or
+ * read from the downloaded APK itself (package, minSdk, native ABIs):
+ *
  * <pre>
  * {
  *   "versionCode": 2524,
- *   "versionName": "33.02-nightly-32",
- *   "sha256": "0123...64 hex chars...",
- *   "size": 57020964,
- *   "applicationId": "org.smarttube.stable",
- *   "minSdk": 28,
- *   "abi": "armeabi-v7a",
- *   "apk": "Youtv-armeabi-v7a.apk"
+ *   "sha256": "0123...64 hex chars..."
  * }
  * </pre>
  *
- * All fields are checked before anything is downloaded or installed:
- * this app must never install a build for another app, another ABI,
- * or a newer Android than the p291 runs.
+ * <p>Older nightly releases wrote extra fields (versionName, size,
+ * applicationId, minSdk, abi, apk). They are ignored when present so an
+ * older manifest keeps working during the switch; {@code versionName} is
+ * still read when present because it makes the card display nicer.
  */
 public final class UpdateManifest {
 
@@ -32,24 +33,13 @@ public final class UpdateManifest {
     public static final long MIN_APK_SIZE_BYTES = 1_000_000L;
 
     private final int mVersionCode;
-    private final String mVersionName;
     private final String mSha256;
-    private final long mSizeBytes;
-    private final String mApplicationId;
-    private final int mMinSdk;
-    private final String mAbi;
-    private final String mApk;
+    private final String mVersionName;
 
-    public UpdateManifest(int versionCode, String versionName, String sha256, long sizeBytes,
-                          String applicationId, int minSdk, String abi, String apk) {
+    public UpdateManifest(int versionCode, String sha256, String versionName) {
         mVersionCode = versionCode;
-        mVersionName = versionName;
         mSha256 = sha256;
-        mSizeBytes = sizeBytes;
-        mApplicationId = applicationId;
-        mMinSdk = minSdk;
-        mAbi = abi;
-        mApk = apk;
+        mVersionName = versionName;
     }
 
     public static UpdateManifest parse(String json) throws JSONException {
@@ -57,41 +47,19 @@ public final class UpdateManifest {
 
         return new UpdateManifest(
                 obj.getInt("versionCode"),
-                obj.getString("versionName"),
                 obj.optString("sha256", ""),
-                obj.optLong("size", 0L),
-                obj.getString("applicationId"),
-                obj.optInt("minSdk", 0),
-                obj.getString("abi"),
-                obj.getString("apk"));
+                obj.optString("versionName", ""));
     }
 
     /**
-     * @return {@code null} when the manifest is safe to use for this target
-     *         on this device, otherwise a short English error message.
+     * @return {@code null} when the manifest is usable, otherwise a short
+     *         English error message. Package, minSdk and ABI checks happen
+     *         on the downloaded APK (see {@link ApkVerifier}), against the
+     *         fixed target, not against manifest fields.
      */
-    public String validate(UpdateTarget target, int deviceSdkInt) {
-        if (!target.getApplicationId().equals(mApplicationId)) {
-            return "Update manifest is for a different app (" + mApplicationId + ").";
-        }
-        if (!DeviceGate.SUPPORTED_ABI.equals(mAbi)) {
-            return "Update manifest is for ABI " + mAbi + ", not armeabi-v7a.";
-        }
-        if (!target.getApkFileName().equals(mApk)) {
-            return "Update manifest names an unexpected APK file (" + mApk + ").";
-        }
-        if (mApk.contains("/") || mApk.contains("..")) {
-            return "Update manifest names an invalid APK file.";
-        }
-        if (mMinSdk > deviceSdkInt) {
-            return "This build needs Android API " + mMinSdk
-                    + ", but this device is API " + deviceSdkInt + ".";
-        }
+    public String validate() {
         if (mVersionCode <= 0) {
             return "Update manifest has an invalid versionCode.";
-        }
-        if (mSizeBytes < MIN_APK_SIZE_BYTES) {
-            return "Update manifest has an invalid APK size.";
         }
         if (!isSha256Hex(mSha256)) {
             return "Update manifest has an invalid SHA-256 hash.";
@@ -122,31 +90,12 @@ public final class UpdateManifest {
         return mVersionCode;
     }
 
-    public String getVersionName() {
-        return mVersionName;
-    }
-
     public String getSha256() {
         return mSha256.toLowerCase(Locale.US);
     }
 
-    public long getSizeBytes() {
-        return mSizeBytes;
-    }
-
-    public String getApplicationId() {
-        return mApplicationId;
-    }
-
-    public int getMinSdk() {
-        return mMinSdk;
-    }
-
-    public String getAbi() {
-        return mAbi;
-    }
-
-    public String getApk() {
-        return mApk;
+    /** Display name from older manifests; empty for current 2-field ones. */
+    public String getVersionName() {
+        return mVersionName;
     }
 }
