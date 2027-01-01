@@ -129,16 +129,9 @@ jobs:
           apk=$(ls ./app/build/outputs/apk/release/*.apk | head -n 1)
           cp "$apk" /tmp/Apup-armeabi-v7a.apk
           sha256=$(sha256sum /tmp/Apup-armeabi-v7a.apk | awk '{print $1}')
-          size=$(stat -c%s /tmp/Apup-armeabi-v7a.apk)
           { echo '{'
             echo "  \"versionCode\": ${VERSION_CODE},"
-            echo "  \"versionName\": \"${VERSION_NAME}\","
-            echo "  \"sha256\": \"${sha256}\","
-            echo "  \"size\": ${size},"
-            echo "  \"applicationId\": \"com.patrickbuhagiar24.apup\","
-            echo "  \"minSdk\": 28,"
-            echo "  \"abi\": \"armeabi-v7a\","
-            echo "  \"apk\": \"Apup-armeabi-v7a.apk\""
+            echo "  \"sha256\": \"${sha256}\""
             echo '}'
           } > /tmp/update.json
           cat /tmp/update.json

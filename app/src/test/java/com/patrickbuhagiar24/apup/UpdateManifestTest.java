@@ -14,44 +14,30 @@ public class UpdateManifestTest {
     private static final String SHA256 =
             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-    private static String manifestJson(int versionCode, String applicationId, int minSdk,
-                                       String abi, String apk, long size, String sha256) {
+    private static String manifestJson(int versionCode, String sha256) {
         return "{"
                 + "\"versionCode\":" + versionCode + ","
-                + "\"versionName\":\"33.02-nightly-32\","
-                + "\"sha256\":\"" + sha256 + "\","
-                + "\"size\":" + size + ","
-                + "\"applicationId\":\"" + applicationId + "\","
-                + "\"minSdk\":" + minSdk + ","
-                + "\"abi\":\"" + abi + "\","
-                + "\"apk\":\"" + apk + "\""
+                + "\"sha256\":\"" + sha256 + "\""
                 + "}";
     }
 
     private static UpdateManifest youtvManifest() throws JSONException {
-        return UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
+        return UpdateManifest.parse(manifestJson(2524, SHA256));
     }
 
     @Test
-    public void parseReadsAllFields() throws Exception {
+    public void parseReadsVersionCodeAndSha() throws Exception {
         UpdateManifest manifest = youtvManifest();
 
         assertEquals(2524, manifest.getVersionCode());
-        assertEquals("33.02-nightly-32", manifest.getVersionName());
         assertEquals(SHA256, manifest.getSha256());
-        assertEquals(57020948L, manifest.getSizeBytes());
-        assertEquals("org.smarttube.stable", manifest.getApplicationId());
-        assertEquals(28, manifest.getMinSdk());
-        assertEquals("armeabi-v7a", manifest.getAbi());
-        assertEquals("Youtv-armeabi-v7a.apk", manifest.getApk());
+        assertEquals("", manifest.getVersionName());
     }
 
     @Test
     public void parseFailsWithoutVersionCode() {
         try {
-            UpdateManifest.parse("{\"versionName\":\"1.0\"}");
+            UpdateManifest.parse("{\"sha256\":\"" + SHA256 + "\"}");
             fail("Expected JSONException for a missing versionCode");
         } catch (JSONException expected) {
             // Required field missing: the manifest must be rejected.
@@ -60,62 +46,48 @@ public class UpdateManifestTest {
 
     @Test
     public void validManifestPassesValidation() throws Exception {
-        assertNull(youtvManifest().validate(UpdateTarget.SMART_TUBE, 28));
+        assertNull(youtvManifest().validate());
     }
 
     @Test
-    public void manifestForAnotherAppIsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "com.example.other", 28, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
+    public void legacyManifestWithExtraFieldsIsAccepted() throws Exception {
+        // Nightly manifests written before the 2-field switch carried
+        // extra fields; they must keep working (extras ignored), and the
+        // optional versionName is still read for display.
+        UpdateManifest manifest = UpdateManifest.parse("{"
+                + "\"versionCode\":2524,"
+                + "\"versionName\":\"33.02-nightly-32\","
+                + "\"sha256\":\"" + SHA256 + "\","
+                + "\"size\":57020964,"
+                + "\"applicationId\":\"org.smarttube.stable\","
+                + "\"minSdk\":28,"
+                + "\"abi\":\"armeabi-v7a\","
+                + "\"apk\":\"Youtv-armeabi-v7a.apk\""
+                + "}");
 
-        assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
-    }
-
-    @Test
-    public void manifestForAnotherAbiIsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 28, "arm64-v8a",
-                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
-
-        assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
-    }
-
-    @Test
-    public void manifestWithUnexpectedApkNameIsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
-
-        // The Youtv manifest must not be usable for the Apup target.
-        assertNotNull(manifest.validate(UpdateTarget.APUP, 28));
-    }
-
-    @Test
-    public void manifestNeedingNewerAndroidIsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 29, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 57020948L, SHA256));
-
-        assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
-    }
-
-    @Test
-    public void manifestWithTinySizeIsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 10L, SHA256));
-
-        assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
+        assertNull(manifest.validate());
+        assertEquals("33.02-nightly-32", manifest.getVersionName());
     }
 
     @Test
     public void manifestWithBadSha256IsRejected() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2524, "org.smarttube.stable", 28, "armeabi-v7a",
-                "Youtv-armeabi-v7a.apk", 57020948L, "not-a-hash"));
+        UpdateManifest manifest = UpdateManifest.parse(manifestJson(2524, "not-a-hash"));
 
-        assertNotNull(manifest.validate(UpdateTarget.SMART_TUBE, 28));
+        assertNotNull(manifest.validate());
+    }
+
+    @Test
+    public void manifestWithoutSha256IsRejected() throws Exception {
+        UpdateManifest manifest = UpdateManifest.parse("{\"versionCode\":2524}");
+
+        assertNotNull(manifest.validate());
+    }
+
+    @Test
+    public void manifestWithInvalidVersionCodeIsRejected() throws Exception {
+        UpdateManifest manifest = UpdateManifest.parse(manifestJson(0, SHA256));
+
+        assertNotNull(manifest.validate());
     }
 
     @Test
@@ -131,23 +103,5 @@ public class UpdateManifestTest {
     @Test
     public void olderVersionCodeIsNotAnUpdate() throws Exception {
         assertTrue(!youtvManifest().isNewerThan(3000));
-    }
-
-    @Test
-    public void mokoTargetManifestIsValidForMoko() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                2290705, "org.xbmc.kodi", 28, "armeabi-v7a",
-                "Moko-armeabi-v7a.apk", 72527284L, SHA256));
-
-        assertNull(manifest.validate(UpdateTarget.MOKO, 28));
-    }
-
-    @Test
-    public void apupTargetManifestIsValidForApup() throws Exception {
-        UpdateManifest manifest = UpdateManifest.parse(manifestJson(
-                1001, "com.patrickbuhagiar24.apup", 28, "armeabi-v7a",
-                "Apup-armeabi-v7a.apk", 250000L + 1000000L, SHA256));
-
-        assertNull(manifest.validate(UpdateTarget.APUP, 28));
     }
 }

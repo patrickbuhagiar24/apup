@@ -18,9 +18,11 @@ import java.util.zip.ZipFile;
  *
  * <p>The original SmartTube updater only checked "file is fresh, bigger
  * than 1 MB, and the package name is ours". This updater keeps that idea
- * and adds the checks the youtv nightly manifest makes possible: exact
- * size, SHA-256, exact versionCode, minSdk, and no native libraries
- * for any architecture other than armeabi-v7a (the p291 is 32-bit).
+ * and adds the checks the 2-field nightly manifest makes possible: the
+ * SHA-256 from the manifest, then package name (against the fixed
+ * target), exact versionCode and minSdk read from the APK itself, and
+ * no native libraries for any architecture other than armeabi-v7a
+ * (the p291 is 32-bit).
  */
 final class ApkVerifier {
 
@@ -33,15 +35,12 @@ final class ApkVerifier {
      * @param expectedSha256 lower-case hex, may be empty to skip that check
      * @return {@code null} when the file is acceptable, else an error message
      */
-    static String verifyFile(File apk, long expectedSizeBytes, String expectedSha256) {
+    static String verifyFile(File apk, String expectedSha256) {
         if (apk == null || !apk.isFile()) {
             return "Downloaded file is missing.";
         }
         if (apk.length() < UpdateManifest.MIN_APK_SIZE_BYTES) {
             return "Downloaded file is too small to be an APK.";
-        }
-        if (expectedSizeBytes > 0 && apk.length() != expectedSizeBytes) {
-            return "Downloaded file size does not match the update manifest.";
         }
         if (expectedSha256 != null && expectedSha256.length() > 0) {
             String actual;
@@ -68,12 +67,13 @@ final class ApkVerifier {
      *
      * @return {@code null} when the APK is acceptable, else an error message
      */
-    static String verifyPackage(Context context, File apk, UpdateManifest manifest) {
+    static String verifyPackage(Context context, File apk, UpdateManifest manifest,
+                                    UpdateTarget target) {
         PackageInfo info = context.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
         if (info == null) {
             return "Downloaded file is not a valid APK.";
         }
-        if (!manifest.getApplicationId().equals(info.packageName)) {
+        if (!target.getApplicationId().equals(info.packageName)) {
             return "Downloaded APK is for a different app (" + info.packageName + ").";
         }
         if ((int) info.getLongVersionCode() != manifest.getVersionCode()) {
@@ -87,12 +87,13 @@ final class ApkVerifier {
     }
 
     /** Full check used after a download finishes. */
-    static String verifyDownload(Context context, File apk, UpdateManifest manifest) {
-        String error = verifyFile(apk, manifest.getSizeBytes(), manifest.getSha256());
+    static String verifyDownload(Context context, File apk, UpdateManifest manifest,
+                                   UpdateTarget target) {
+        String error = verifyFile(apk, manifest.getSha256());
         if (error != null) {
             return error;
         }
-        return verifyPackage(context, apk, manifest);
+        return verifyPackage(context, apk, manifest, target);
     }
 
     /** True when the APK (a zip) has at least one {@code lib/<abi>/} entry. */

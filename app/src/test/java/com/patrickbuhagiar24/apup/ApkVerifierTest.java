@@ -51,7 +51,7 @@ public class ApkVerifierTest {
     @Test
     public void missingFileIsRejected() {
         File missing = new File("/nonexistent/path/update.apk");
-        assertNotNull(ApkVerifier.verifyFile(missing, 0, ""));
+        assertNotNull(ApkVerifier.verifyFile(missing, ""));
     }
 
     @Test
@@ -64,18 +64,7 @@ public class ApkVerifierTest {
             } finally {
                 out.close();
             }
-            assertNotNull(ApkVerifier.verifyFile(file, 0, ""));
-        } finally {
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();
-        }
-    }
-
-    @Test
-    public void sizeMismatchIsRejected() throws Exception {
-        File file = largeTempFile();
-        try {
-            assertNotNull(ApkVerifier.verifyFile(file, file.length() + 1, ""));
+            assertNotNull(ApkVerifier.verifyFile(file, ""));
         } finally {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
@@ -87,7 +76,7 @@ public class ApkVerifierTest {
         File file = largeTempFile();
         try {
             String wrongSha = Sha256.hashBytes(new byte[]{9, 9, 9});
-            assertNotNull(ApkVerifier.verifyFile(file, file.length(), wrongSha));
+            assertNotNull(ApkVerifier.verifyFile(file, wrongSha));
         } finally {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
@@ -95,11 +84,11 @@ public class ApkVerifierTest {
     }
 
     @Test
-    public void matchingSizeAndShaPass() throws Exception {
+    public void matchingShaPasses() throws Exception {
         File file = largeTempFile();
         try {
             String sha = Sha256.hashFile(file);
-            assertNull(ApkVerifier.verifyFile(file, file.length(), sha));
+            assertNull(ApkVerifier.verifyFile(file, sha));
         } finally {
             //noinspection ResultOfMethodCallIgnored
             file.delete();

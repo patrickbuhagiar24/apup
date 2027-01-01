@@ -4,10 +4,12 @@ package com.patrickbuhagiar24.apup;
  * One app that Apup can update, and where its update comes from.
  *
  * <p>Every target follows the update pattern prepared in the youtv project:
- * a rolling GitHub release named {@code nightly} holds one APK plus an
- * {@code update.json} manifest (versionCode, versionName, sha256, size,
- * applicationId, minSdk, abi, apk). CI rewrites that release on every build
- * on the default branch, with a versionCode that only goes up.
+ * a rolling GitHub release named {@code nightly} holds one APK plus a
+ * 2-field {@code update.json} manifest (versionCode, sha256). Everything
+ * else about the target — applicationId, APK file name, API 28,
+ * armeabi-v7a — is fixed here or read from the downloaded APK itself.
+ * CI rewrites that release on every build on the default branch, with a
+ * versionCode that only goes up.
  */
 public final class UpdateTarget {
 
@@ -66,7 +68,7 @@ public final class UpdateTarget {
         return mApkFileName;
     }
 
-    /** Download URL for a validated manifest APK file name. */
+    /** Download URL for this target's fixed APK file name. */
     public String apkUrl(String apkFileName) {
         return mApkBaseUrl + apkFileName;
     }
