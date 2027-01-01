@@ -5,8 +5,9 @@ It is the companion updater for the [youtv](https://github.com/patrickbuhagiar24
 project (Youtv) and the [moko](https://github.com/patrickbuhagiar24/moko)
 project (modified Kodi), both built for this device. Neither app updates
 itself, so Apup does that job from the outside: it checks each nightly
-release, downloads the new APK, verifies it, and hands it to the Android
-installer. Apup can also update itself from this repository's nightly release.
+release, downloads the new APK, verifies it, then opens the Android
+installer automatically. Apup can also update itself from this
+repository's nightly release.
 
 This project is intentionally **English only**.
 
@@ -42,15 +43,16 @@ else:
 | Moko | `org.xbmc.kodi` | `patrickbuhagiar24/moko` release `nightly` |
 | Apup (this app) | `com.patrickbuhagiar24.apup` | `patrickbuhagiar24/apup` release `nightly` |
 
-## The update pattern (same as youtv)
+## The update pattern
 
 1. **Nightly release as the update source.** Every CI build on the default
    branch rewrites a rolling GitHub release called `nightly`. It holds one
    APK plus a 2-field `update.json` manifest (`versionCode`, `sha256`).
    Everything else is fixed per target in Apup (applicationId, APK file
    name) or read from the downloaded APK itself (package, minSdk, ABIs).
-   Older nightly manifests with extra fields are still accepted; the
-   extra fields are ignored.
+   Older nightly manifests with extra fields are still accepted: the
+   extra fields are ignored, except an optional `versionName` that is
+   used only for display when present.
 2. **Monotonic versionCode.** youtv CI builds `2492 + run_number`, this
    project builds `1000 + run_number`, so a new build can always be
    installed over the previous one. The version name gets a
@@ -62,14 +64,17 @@ else:
    "you are up to date". If Youtv is not installed at all, Apup offers
    a fresh download instead.
 4. **Download.** The APK streams to `cacheDir/updates` through a temporary
-   file (free space is checked first). Progress is shown as a percentage.
-   Only one download runs at a time.
+   file (a free-space margin is checked first; the manifest carries no
+   size, so progress uses the HTTP content length). Progress is shown as
+   a percentage. Only one download runs at a time.
 5. **Verify before install.** SHA-256 against the manifest, package name
-   (the target's fixed applicationId) and `versionCode` from the APK
-   itself, the APK's own `minSdk`, and no native libraries for any
+   (the target's fixed applicationId) and exact `versionCode` match
+   (read from the APK itself), the APK's own `minSdk`, and no native
+   libraries for any
    architecture other than `armeabi-v7a`. A file
    that fails any check is deleted and never reaches the installer.
-6. **Install.** The verified APK is served to the system installer through a
+6. **Install.** As soon as a download finishes and verifies, the system
+   installer opens automatically. The verified APK is served through a
    `FileProvider` (`<applicationId>.update_provider`) with an
    `ACTION_VIEW` intent for `application/vnd.android.package-archive` —
    the same flow the original SmartTube updater used. Once the installed
@@ -92,7 +97,8 @@ and install the nightly build as a fresh install.
 2. Open Apup. Every card checks its target automatically and tells you
    whether an update is available. Press **Check for updates** (top right,
    next to the title) to check again at any time.
-3. If an update is available, its card button reads **Update**: press it
+3. If an update is available, its card button (middle-right of the card)
+   reads **Update**: press it
    to download and verify the new APK; the system installer then opens
    automatically so you only have to confirm there. If you cancel the
    installer, the button reads **Install** and can be pressed to retry
@@ -140,12 +146,12 @@ described above.
 
 ```
 app/src/main/java/com/patrickbuhagiar24/apup/
-  MainActivity.java   Single screen: one card per update target, shared progress
-  Updater.java        Per-target state machine: check -> download -> verify -> install
+  MainActivity.java   Single screen: one card per target, global check, shared progress
+  Updater.java        Per-target state machine: check -> download -> verify -> auto-install
   UpdateClient.java   Manifest fetch + APK download (HttpURLConnection, streaming)
-  UpdateManifest.java update.json parsing and validation
-  UpdateTarget.java   The update targets and their nightly URLs
-  ApkVerifier.java    SHA-256 / package / minSdk / ABI checks before install
+  UpdateManifest.java 2-field update.json parsing and validation (legacy extras ignored)
+  UpdateTarget.java   Fixed targets: applicationId, APK file name, nightly URLs
+  ApkVerifier.java    SHA-256 / package / versionCode / minSdk / ABI checks before install
   ApkInstaller.java   FileProvider intent + "install unknown apps" handling
   Sha256.java         Streaming SHA-256 helpers
   DeviceGate.java     Amlogic p291 + armeabi-v7a runtime gate
